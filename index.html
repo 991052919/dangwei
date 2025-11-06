@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>岳峰小学2025级13班请假系统</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  
+  <!-- 配置Tailwind自定义颜色 -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#3B82F6',
+            secondary: '#10B981',
+            accent: '#F59E0B',
+            neutral: '#F9FAFB',
+            dark: '#1F2937'
+          }
+        }
+      }
+    }
+  </script>
+  
+  <style type="text/tailwindcss">
+    @layer utilities {
+      .content-auto {
+        content-visibility: auto;
+      }
+      .card-shadow {
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+      }
+      .highlight-card {
+        border-left: 4px solid theme('colors.accent');
+      }
+      .radio-pill:checked + span {
+        background-color: theme('colors.primary');
+        color: white;
+        border-color: theme('colors.primary');
+      }
+      .service-card {
+        transition: all 0.2s ease;
+      }
+      .service-card:hover {
+        transform: translateY(-2px);
+      }
+    }
+  </style>
+</head>
+<body class="bg-neutral min-h-screen">
+  <!-- 页面头部 -->
+  <header class="bg-primary text-white shadow-md">
+    <div class="container mx-auto px-4 py-5">
+      <div class="flex flex-col md:flex-row items-center justify-between">
+        <div class="flex items-center mb-3 md:mb-0">
+          <i class="fa fa-graduation-cap text-2xl mr-3"></i>
+          <div>
+            <h1 class="text-xl md:text-2xl font-bold">岳峰小学</h1>
+            <p class="text-sm opacity-90">2025级13班请假系统</p>
+          </div>
+        </div>
+        <div class="text-sm" id="current-date"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主要内容区 -->
+  <main class="container mx-auto px-4 py-6">
+    <!-- 提示条 -->
+    <div class="bg-blue-50 border border-blue-100 text-blue-700 px-4 py-3 rounded-lg mb-6 text-sm flex items-center">
+      <i class="fa fa-info-circle mr-2"></i>
+      <p>请务必确认就餐和课后服务选项，以便学校安排</p>
+    </div>
+    
+    <div class="grid grid-cols-1 lg:grid-cols-5 gap-6">
+      <!-- 请假表单区域 - 占据3列 -->
+      <section class="lg:col-span-3 bg-white rounded-xl p-5 md:p-6 card-shadow">
+        <h2 class="text-xl font-bold text-dark mb-5 flex items-center">
+          <i class="fa fa-pencil-square-o text-primary mr-2"></i>请假信息填写
+        </h2>
+        
+        <!-- 顶部错误提示 -->
+        <div id="top-error" class="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg mb-5 hidden">
+          <p class="font-medium flex items-center"><i class="fa fa-exclamation-circle mr-2"></i>请完善以下信息：</p>
+          <ul id="error-list" class="list-disc list-inside text-sm mt-1 pl-4 space-y-1"></ul>
+        </div>
+        
+        <form id="leave-form" class="space-y-5">
+          <!-- 学生姓名 -->
+          <div>
+            <label for="student-name" class="block text-sm font-medium text-gray-700 mb-1">学生姓名 <span class="text-red-500">*</span></label>
+            <input type="text" id="student-name" name="student-name" 
+                  class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all outline-none"
+                  required placeholder="请输入学生姓名">
+          </div>
+          
+          <!-- 请假时间 -->
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">请假时间 <span class="text-red-500">*</span></label>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label for="start-date" class="block text-xs text-gray-500 mb-1">开始日期</label>
+                <input type="date" id="start-date" name="start-date" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all outline-none" required>
+              </div>
+              <div>
+                <label for="end-date" class="block text-xs text-gray-500 mb-1">结束日期</label>
+                <input type="date" id="end-date" name="end-date" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all outline-none" required>
+              </div>
+            </div>
+          </div>
+          
+          <!-- 请假原因 -->
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">请假原因 <span class="text-red-500">*</span></label>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <label class="flex items-center p-3 border border-gray-300 rounded-lg cursor-pointer hover:bg-gray-50 transition-colors">
+                <input type="radio" name="leave-reason" value="事假" class="mr-2 text-primary focus:ring-primary" required>
+                <span>事假</span>
+              </label>
+              <label class="flex items-center p-3 border border-gray-300 rounded-lg cursor-pointer hover:bg-gray-50 transition-colors">
+                <input type="radio" name="leave-reason" value="病假" class="mr-2 text-primary focus:ring-primary">
+                <span>病假</span>
+              </label>
+              <label class="flex items-center p-3 border border-gray-300 rounded-lg cursor-pointer hover:bg-gray-50 transition-colors">
+                <input type="radio" name="leave-reason" value="其他" class="mr-2 text-primary focus:ring-primary">
+                <span>其他</span>
+              </label>
+            </div>
+          </div>
+          
+          <!-- 重要信息区域 - 突出显示 -->
+          <div class="highlight-card bg-amber-50 p-4 rounded-lg">
+            <h3 class="text-base font-bold text-amber-800 mb-4 flex items-center">
+              <i class="fa fa-cutlery mr-2"></i>就餐与课后服务安排
+            </h3>
+            
+            <!-- 就餐情况 -->
+            <div class="mb-6 p-3 bg-white rounded-lg border border-amber-100">
+              <label class="block text-sm font-medium text-gray-700 mb-2">请假当天中午是否在学校就餐 <span class="text-red-500">*</span></label>
+              <div class="flex flex-wrap gap-3">
+                <label class="flex items-center">
+                  <input type="radio" name="lunch" value="是" class="sr-only radio-pill peer" required>
+                  <span class="px-4 py-2 border border-gray-300 rounded-full cursor-pointer hover:bg-gray-50 transition-colors">是</span>
+                </label>
+                <label class="flex items-center">
+                  <input type="radio" name="lunch" value="否" class="sr-only radio-pill peer">
+                  <span class="px-4 py-2 border border-gray-300 rounded-full cursor-pointer hover:bg-gray-50 transition-colors">否</span>
+                </label>
+              </div>
+            </div>
+            
+            <!-- 课后服务情况 -->
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-3">课后服务参与情况 <span class="text-red-500">*</span></label>
+              
+              <!-- 第一节课后服务 -->
+              <div class="service-card mb-4 p-3 bg-white rounded-lg border border-amber-100">
+                <div class="flex items-center mb-2">
+                  <i class="fa fa-book text-amber-500 mr-2"></i>
+                  <span class="font-medium">第一节课后服务</span>
+                </div>
+                <div class="flex flex-wrap gap-3">
+                  <label class="flex items-center">
+                    <input type="radio" name="service1" value="是" class="sr-only radio-pill peer" required>
+                    <span class="px-4 py-2 border border-gray-300 rounded-full cursor-pointer hover:bg-gray-50 transition-colors">参加</span>
+                  </label>
+                  <label class="flex items-center">
+                    <input type="radio" name="service1" value="否" class="sr-only radio-pill peer">
+                    <span class="px-4 py-2 border border-gray-300 rounded-full cursor-pointer hover:bg-gray-50 transition-colors">不参加</span>
+                  </label>
+                </div>
+              </div>
+              
+              <!-- 第二节课后服务 -->
+              <div class="service-card p-3 bg-white rounded-lg border border-amber-100">
+                <div class="flex items-center mb-2">
+                  <i class="fa fa-paint-brush text-amber-500 mr-2"></i>
+                  <span class="font-medium">第二节课后服务</span>
+                </div>
+                <div class="flex flex-wrap gap-3">
+                  <label class="flex items-center">
+                    <input type="radio" name="service2" value="是" class="sr-only radio-pill peer" required>
+                    <span class="px-4 py-2 border border-gray-300 rounded-full cursor-pointer hover:bg-gray-50 transition-colors">参加</span>
+                  </label>
+                  <label class="flex items-center">
+                    <input type="radio" name="service2" value="否" class="sr-only radio-pill peer">
+                    <span class="px-4 py-2 border border-gray-300 rounded-full cursor-pointer hover:bg-gray-50 transition-colors">不参加</span>
+                  </label>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <!-- 提交按钮 -->
+          <div class="pt-2">
+            <button type="submit" class="w-full bg-primary hover:bg-primary/90 text-white font-medium py-3 px-4 rounded-lg transition-all transform hover:scale-[1.02] active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-primary/50 focus:ring-offset-2">
+              <i class="fa fa-paper-plane mr-2"></i>提交请假申请
+            </button>
+          </div>
+        </form>
+      </section>
+      
+      <!-- 预览区域 - 占据2列 -->
+      <section class="lg:col-span-2 space-y-6">
+        <!-- 预览卡片 -->
+        <div class="bg-white rounded-xl p-5 md:p-6 card-shadow">
+          <h2 class="text-xl font-bold text-dark mb-4 flex items-center">
+            <i class="fa fa-eye text-secondary mr-2"></i>信息预览
+          </h2>
+          
+          <div id="preview-container" class="space-y-3 text-gray-700 text-sm">
+            <div class="p-4 border border-dashed border-gray-300 rounded-lg text-center text-gray-500">
+              <p>请填写左侧表单查看预览</p>
+            </div>
+          </div>
+        </div>
+        
+        <!-- 教师查看区域 -->
+        <div class="bg-white rounded-xl p-5 md:p-6 card-shadow">
+          <h2 class="text-xl font-bold text-dark mb-4 flex items-center">
+            <i class="fa fa-lock text-accent mr-2"></i>请假记录查询
+          </h2>
+          
+          <!-- 密码验证 -->
+          <div id="password-container" class="space-y-4">
+            <p class="text-sm text-gray-600">教师请输入密码查看记录</p>
+            <div>
+              <label for="teacher-password" class="block text-sm font-medium text-gray-700 mb-1">密码</label>
+              <input type="password" id="teacher-password" 
+                    class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-accent/50 focus:border-accent transition-all outline-none"
+                    placeholder="请输入密码">
+            </div>
+            <button id="verify-password" class="w-full bg-accent hover:bg-accent/90 text-white font-medium py-3 px-4 rounded-lg transition-all">
+              <i class="fa fa-unlock-alt mr-2"></i>验证密码
+            </button>
+          </div>
+          
+          <!-- 请假记录列表 (默认隐藏) -->
+          <div id="records-container" class="hidden mt-5 space-y-4">
+            <div class="flex justify-between items-center">
+              <h3 class="font-bold">请假记录</h3>
+              <button id="clear-records" class="text-sm text-red-500 hover:text-red-700 transition-colors">
+                <i class="fa fa-trash-o mr-1"></i>清空
+              </button>
+            </div>
+            
+            <div id="records-list" class="max-h-60 overflow-y-auto pr-2 space-y-3 text-sm">
+              <div class="text-center text-gray-500 py-5 border border-dashed border-gray-300 rounded-lg">
+                暂无请假记录
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+  
+  <!-- 提交成功提示框 -->
+  <div id="success-modal" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 hidden">
+    <div class="bg-white rounded-xl p-6 max-w-md w-full mx-4 transform transition-all duration-300 scale-95 opacity-0" id="modal-content">
+      <div class="text-center">
+        <div class="w-14 h-14 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+          <i class="fa fa-check text-2xl text-green-500"></i>
+        </div>
+        <h3 class="text-xl font-bold text-gray-800 mb-2">提交成功</h3>
+        <p class="text-gray-600 mb-5">请假信息已提交，感谢您的配合</p>
+        <button id="close-modal" class="bg-primary hover:bg-primary/90 text-white font-medium py-2 px-6 rounded-lg transition-all">
+          确定
+        </button>
+      </div>
+    </div>
+  </div>
+  
+  <!-- 页脚 -->
+  <footer class="bg-dark text-white/80 py-4 mt-8">
+    <div class="container mx-auto px-4 text-center text-sm">
+      <p>© 2025 岳峰小学2025级13班 请假系统</p>
+    </div>
+  </footer>
+
+  <script>
+    // 设置当前日期
+    document.addEventListener('DOMContentLoaded', function() {
+      const now = new Date();
+      const options = { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' };
+      document.getElementById('current-date').textContent = now.toLocaleDateString('zh-CN', options);
+      
+      // 设置默认请假日期为今天（核心修改点）
+      const dateString = now.toISOString().split('T')[0];
+      document.getElementById('start-date').value = dateString;
+      document.getElementById('end-date').value = dateString;
+      
+      // 初始化表单预览
+      updatePreview();
+      loadRecords();
+      
+      // 为所有输入添加事件监听
+      const formElements = document.querySelectorAll('#leave-form input');
+      formElements.forEach(element => {
+        element.addEventListener('change', function() {
+          // 清除错误状态
+          this.classList.remove('border-red-500');
+          const parent = this.closest('div');
+          if (parent) parent.classList.remove('border-red-500');
+          
+          updatePreview();
+        });
+      });
+    });
+    
+    // 更新预览区域
+    function updatePreview() {
+      const studentName = document.getElementById('student-name').value || '未填写';
+      const startDate = document.getElementById('start-date').value || '未选择';
+      const endDate = document.getElementById('end-date').value || '未选择';
+      
+      let leaveTime = `从 ${startDate} 到 ${endDate}`;
+      if (startDate === endDate && startDate !== '未选择') {
+        leaveTime = `仅 ${startDate} 一天`;
+      }
+      
+      let leaveReason = '未选择';
+      const selectedReason = document.querySelector('input[name="leave-reason"]:checked');
+      if (selectedReason) {
+        leaveReason = selectedReason.value;
+      }
+      
+      const lunch = document.querySelector('input[name="lunch"]:checked')?.value || '未选择';
+      const service1 = document.querySelector('input[name="service1"]:checked')?.value || '未选择';
+      const service2 = document.querySelector('input[name="service2"]:checked')?.value || '未选择';
+      
+      const previewContainer = document.getElementById('preview-container');
+      previewContainer.innerHTML = `
+        <div class="pb-2 border-b border-gray-100">
+          <p class="text-gray-500">学生姓名</p>
+          <p class="font-medium">${studentName}</p>
+        </div>
+        <div class="pb-2 border-b border-gray-100">
+          <p class="text-gray-500">请假时间</p>
+          <p class="font-medium">${leaveTime}</p>
+        </div>
+        <div class="pb-2 border-b border-gray-100">
+          <p class="text-gray-500">请假原因</p>
+          <p class="font-medium">${leaveReason}</p>
+        </div>
+        <div class="pb-2 border-b border-gray-100">
+          <p class="text-gray-500">中午就餐</p>
+          <p class="font-medium ${lunch === '未选择' ? 'text-amber-600' : ''}">${lunch}</p>
+        </div>
+        <div class="pb-2 border-b border-gray-100">
+          <p class="text-gray-500">第一节课后服务</p>
+          <p class="font-medium ${service1 === '未选择' ? 'text-amber-600' : ''}">${service1 === '是' ? '参加' : service1 === '否' ? '不参加' : '未选择'}</p>
+        </div>
+        <div>
+          <p class="text-gray-500">第二节课后服务</p>
+          <p class="font-medium ${service2 === '未选择' ? 'text-amber-600' : ''}">${service2 === '是' ? '参加' : service2 === '否' ? '不参加' : '未选择'}</p>
+        </div>
+      `;
+    }
+    
+    // 表单提交处理
+    const leaveForm = document.getElementById('leave-form');
+    leaveForm.addEventListener('submit', function(e) {
+      e.preventDefault();
+      
+      // 清除之前的错误提示
+      document.getElementById('top-error').classList.add('hidden');
+      document.getElementById('error-list').innerHTML = '';
+      document.querySelectorAll('.border-red-500').forEach(el => el.classList.remove('border-red-500'));
+      
+      // 验证字段
+      const errors = [];
+      
+      // 验证学生姓名
+      const studentName = document.getElementById('student-name');
+      if (!studentName.value.trim()) {
+        errors.push("学生姓名不能为空");
+        studentName.classList.add('border-red-500');
+      }
+      
+      // 验证请假时间
+      const startDate = document.getElementById('start-date');
+      if (!startDate.value) {
+        errors.push("请选择开始日期");
+        startDate.classList.add('border-red-500');
+      }
+      
+      const endDate = document.getElementById('end-date');
+      if (!endDate.value) {
+        errors.push("请选择结束日期");
+        endDate.classList.add('border-red-500');
+      }
+      
+      // 验证开始日期不晚于结束日期
+      if (startDate.value && endDate.value && startDate.value > endDate.value) {
+        errors.push("开始日期不能晚于结束日期");
+        startDate.classList.add('border-red-500');
+        endDate.classList.add('border-red-500');
+      }
+      
+      // 验证请假原因
+      const reasonSelected = document.querySelector('input[name="leave-reason"]:checked');
+      if (!reasonSelected) {
+        errors.push("请选择请假原因");
+        document.querySelector('input[name="leave-reason"]').closest('div').classList.add('border-red-500');
+      }
+      
+      // 验证就餐情况（重点验证）
+      const lunchSelected = document.querySelector('input[name="lunch"]:checked');
+      if (!lunchSelected) {
+        errors.push("请选择是否在学校就餐");
+        document.querySelector('input[name="lunch"]').closest('div').classList.add('border-red-500');
+      }
+      
+      // 验证课后服务（重点验证）
+      const service1Selected = document.querySelector('input[name="service1"]:checked');
+      if (!service1Selected) {
+        errors.push("请选择第一节课后服务参与情况");
+        document.querySelector('input[name="service1"]').closest('div').classList.add('border-red-500');
+      }
+      
+      const service2Selected = document.querySelector('input[name="service2"]:checked');
+      if (!service2Selected) {
+        errors.push("请选择第二节课后服务参与情况");
+        document.querySelector('input[name="service2"]').closest('div').classList.add('border-red-500');
+      }
+      
+      // 如果有错误，显示错误提示
+      if (errors.length > 0) {
+        const errorList = document.getElementById('error-list');
+        errors.forEach(error => {
+          const li = document.createElement('li');
+          li.textContent = error;
+          errorList.appendChild(li);
+        });
+        document.getElementById('top-error').classList.remove('hidden');
+        
+        // 滚动到错误提示
+        document.getElementById('top-error').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+      
+      // 保存记录
+      const record = {
+        id: Date.now(),
+        studentName: studentName.value,
+        leaveTime: {
+          startDate: startDate.value,
+          endDate: endDate.value,
+          display: startDate.value === endDate.value ? `仅 ${startDate.value}` : `从 ${startDate.value} 到 ${endDate.value}`
+        },
+        leaveReason: reasonSelected.value,
+        lunch: lunchSelected.value,
+        service1: service1Selected.value === '是' ? '参加' : '不参加',
+        service2: service2Selected.value === '是' ? '参加' : '不参加',
+        submitDate: new Date().toLocaleString()
+      };
+      
+      saveRecord(record);
+      showSuccessModal();
+      
+      // 重置表单
+      leaveForm.reset();
+      // 重置后仍然设置日期为今天
+      const now = new Date();
+      const dateString = now.toISOString().split('T')[0];
+      document.getElementById('start-date').value = dateString;
+      document.getElementById('end-date').value = dateString;
+      updatePreview();
+    });
+    
+    // 保存记录到localStorage
+    function saveRecord(record) {
+      let records = JSON.parse(localStorage.getItem('leaveRecords')) || [];
+      records.push(record);
+      localStorage.setItem('leaveRecords', JSON.stringify(records));
+      
+      if (!document.getElementById('password-container').classList.contains('hidden')) {
+        loadRecords();
+      }
+    }
+    
+    // 加载记录
+    function loadRecords() {
+      const records = JSON.parse(localStorage.getItem('leaveRecords')) || [];
+      const recordsList = document.getElementById('records-list');
+      
+      if (records.length === 0) {
+        recordsList.innerHTML = `
+          <div class="text-center text-gray-500 py-5 border border-dashed border-gray-300 rounded-lg">
+            暂无请假记录
+          </div>
+        `;
+        return;
+      }
+      
+      // 按时间倒序排列
+      records.sort((a, b) => b.id - a.id);
+      
+      let html = '';
+      records.forEach(record => {
+        html += `
+          <div class="p-3 border border-gray-200 rounded-lg hover:shadow-sm transition-shadow">
+            <div class="flex justify-between items-start mb-2">
+              <h4 class="font-bold text-primary">${record.studentName}</h4>
+              <span class="text-xs text-gray-500">${record.submitDate}</span>
+            </div>
+            <div class="space-y-1">
+              <p><span class="text-gray-500">时间：</span>${record.leaveTime.display}</p>
+              <p><span class="text-gray-500">原因：</span>${record.leaveReason}</p>
+              <p><span class="text-gray-500">就餐：</span>${record.lunch}</p>
+              <p><span class="text-gray-500">第一节课后服务：</span>${record.service1}</p>
+              <p><span class="text-gray-500">第二节课后服务：</span>${record.service2}</p>
+            </div>
+          </div>
+        `;
+      });
+      
+      recordsList.innerHTML = html;
+    }
+    
+    // 密码验证
+    document.getElementById('verify-password').addEventListener('click', function() {
+      const passwordInput = document.getElementById('teacher-password');
+      if (passwordInput.value === '3271516') {
+        document.getElementById('password-container').classList.add('hidden');
+        document.getElementById('records-container').classList.remove('hidden');
+        loadRecords();
+      } else {
+        passwordInput.classList.add('border-red-500');
+        setTimeout(() => passwordInput.classList.remove('border-red-500'), 2000);
+      }
+    });
+    
+    // 清空记录
+    document.getElementById('clear-records').addEventListener('click', function() {
+      if (confirm('确定要清空所有请假记录吗？')) {
+        localStorage.removeItem('leaveRecords');
+        loadRecords();
+      }
+    });
+    
+    // 显示成功提示框
+    function showSuccessModal() {
+      const modal = document.getElementById('success-modal');
+      const modalContent = document.getElementById('modal-content');
+      
+      modal.classList.remove('hidden');
+      setTimeout(() => {
+        modalContent.classList.remove('scale-95', 'opacity-0');
+        modalContent.classList.add('scale-100', 'opacity-100');
+      }, 10);
+    }
+    
+    // 关闭成功提示框
+    document.getElementById('close-modal').addEventListener('click', function() {
+      const modal = document.getElementById('success-modal');
+      const modalContent = document.getElementById('modal-content');
+      
+      modalContent.classList.remove('scale-100', 'opacity-100');
+      modalContent.classList.add('scale-95', 'opacity-0');
+      
+      setTimeout(() => modal.classList.add('hidden'), 300);
+    });
+  </script>
+</body>
+</html>
